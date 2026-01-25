@@ -1,6 +1,6 @@
-import React, { useRef } from "react";
-import { View, Text, StyleSheet, Pressable } from "react-native";
-import MapView, { Circle, Marker } from "react-native-maps";
+import React, { useRef, useEffect, useState } from "react";
+import { View, Text, StyleSheet, Pressable, Alert } from "react-native";
+import { MapView, Camera, PointAnnotation, ShapeSource, CircleLayer, StyleURL, setAccessToken } from "@rnmapbox/maps";
 import { Ionicons } from "@expo/vector-icons";
 import Screen from "../components/Screen";
 import GradientHeader from "../components/GradientHeader";
@@ -8,98 +8,17 @@ import Card from "../components/Card";
 import { colors } from "../theme/colors";
 import { spacing } from "../theme/spacing";
 import { heatPoints } from "../data/mockData";
+import { MAPBOX_ACCESS_TOKEN } from "../config/mapbox";
 
-// Very dark map style to match app theme
-const darkMapStyle = [
-  {
-    elementType: "geometry",
-    stylers: [{ color: "#0a1520" }],
-  },
-  {
-    elementType: "labels.text.fill",
-    stylers: [{ color: "#6b7d8a" }],
-  },
-  {
-    elementType: "labels.text.stroke",
-    stylers: [{ color: "#0a1520" }],
-  },
-  {
-    featureType: "administrative",
-    elementType: "geometry",
-    stylers: [{ color: "#0f1e2e" }],
-  },
-  {
-    featureType: "administrative.locality",
-    elementType: "labels.text.fill",
-    stylers: [{ color: "#8b9ba8" }],
-  },
-  {
-    featureType: "poi",
-    elementType: "labels.text.fill",
-    stylers: [{ color: "#6b7d8a" }],
-  },
-  {
-    featureType: "poi.park",
-    elementType: "geometry",
-    stylers: [{ color: "#0a1520" }],
-  },
-  {
-    featureType: "road",
-    elementType: "geometry",
-    stylers: [{ color: "#0f1e2e" }],
-  },
-  {
-    featureType: "road",
-    elementType: "geometry.stroke",
-    stylers: [{ color: "#0a1520" }],
-  },
-  {
-    featureType: "road",
-    elementType: "labels.text.fill",
-    stylers: [{ color: "#6b7d8a" }],
-  },
-  {
-    featureType: "road.highway",
-    elementType: "geometry",
-    stylers: [{ color: "#152030" }],
-  },
-  {
-    featureType: "road.highway.controlled_access",
-    elementType: "geometry",
-    stylers: [{ color: "#152030" }],
-  },
-  {
-    featureType: "road.local",
-    elementType: "labels.text.fill",
-    stylers: [{ color: "#6b7d8a" }],
-  },
-  {
-    featureType: "transit",
-    elementType: "labels.text.fill",
-    stylers: [{ color: "#6b7d8a" }],
-  },
-  {
-    featureType: "water",
-    elementType: "geometry",
-    stylers: [{ color: "#071522" }],
-  },
-  {
-    featureType: "water",
-    elementType: "labels.text.fill",
-    stylers: [{ color: "#6b7d8a" }],
-  },
-];
+// Mapbox style URL - try StyleURL constant (most reliable)
+// The mapbox:// protocol may not resolve correctly on Android v10
+const DARK_STYLE_URL = StyleURL.Light;
 
+// Enhanced heatmap colors with gradients
 function circleColor(level) {
-  if (level === "high") return "rgba(255,92,122,0.40)";
-  if (level === "medium") return "rgba(255,159,67,0.35)";
-  return "rgba(83,226,166,0.30)";
-}
-
-function strokeColor(level) {
-  if (level === "high") return "rgba(255,92,122,0.85)";
-  if (level === "medium") return "rgba(255,159,67,0.75)";
-  return "rgba(83,226,166,0.70)";
+  if (level === "high") return "#ff5c7a";
+  if (level === "medium") return "#ff9f43";
+  return "#53e2a6";
 }
 
 function markerColor(level) {
@@ -110,14 +29,44 @@ function markerColor(level) {
 
 export default function HeatmapScreen() {
   const mapRef = useRef(null);
+  const cameraRef = useRef(null);
+  const [mapReady, setMapReady] = useState(false);
+
+  // Ensure token is set when component mounts
+  useEffect(() => {
+    try {
+      setAccessToken(MAPBOX_ACCESS_TOKEN);
+      console.log("✅ Mapbox token set in HeatmapScreen:", MAPBOX_ACCESS_TOKEN.substring(0, 20) + "...");
+      console.log("📍 Using style URL:", DARK_STYLE_URL);
+      
+      // Test if MapView ref is available after a delay and check style
+      setTimeout(() => {
+        if (mapRef.current) {
+          console.log("✅ MapView ref is available");
+          // Try to get style info if possible
+          try {
+            // Check if we can access style URL
+            console.log("🔍 Checking MapView state...");
+            console.log("🔍 Style URL should be:", DARK_STYLE_URL);
+          } catch (e) {
+            console.log("⚠️ Could not access MapView style info:", e.message);
+          }
+        } else {
+          console.warn("⚠️ MapView ref is NOT available yet");
+        }
+      }, 2000);
+    } catch (error) {
+      console.error("❌ Failed to set Mapbox token:", error);
+      Alert.alert("Mapbox Error", "Failed to initialize map. Please check your token.");
+    }
+  }, []);
 
   const centerMap = () => {
-    mapRef.current?.animateToRegion({
-      latitude: 33.401,
-      longitude: -86.958,
-      latitudeDelta: 0.04,
-      longitudeDelta: 0.04,
-    }, 1000);
+    cameraRef.current?.setCamera({
+      centerCoordinate: [-86.8025, 33.5207], // Birmingham, Alabama
+      zoomLevel: 13,
+      animationDuration: 1000,
+    });
   };
 
   return (
@@ -128,28 +77,132 @@ export default function HeatmapScreen() {
         <MapView
           ref={mapRef}
           style={{ flex: 1 }}
-          customMapStyle={darkMapStyle}
-          initialRegion={{
-            latitude: 33.401,
-            longitude: -86.958,
-            latitudeDelta: 0.04,
-            longitudeDelta: 0.04,
+          styleURL={DARK_STYLE_URL}
+          logoEnabled={false}
+          attributionEnabled={false}
+          pitchEnabled={true}
+          scrollEnabled={true}
+          zoomEnabled={true}
+          rotateEnabled={true}
+          onPress={(feature) => {
+            console.log("🗺️ MapView onPress fired - MapView is interactive");
           }}
-          showsUserLocation={false}
-          showsMyLocationButton={false}
-          mapType="standard"
+          onDidFailLoadingMap={(error) => {
+            const errorMsg = error?.message || JSON.stringify(error);
+            console.error("❌ Mapbox map loading FAILED:", errorMsg);
+            console.error("❌ Full error object:", error);
+            Alert.alert("Map Error", `Failed to load map: ${errorMsg}`);
+          }}
+          onDidFinishLoadingMap={() => {
+            console.log("✅✅✅ Mapbox MAP loaded successfully");
+            setMapReady(true);
+          }}
+          onDidFinishLoadingStyle={() => {
+            console.log("✅✅✅ Mapbox STYLE loaded successfully");
+          }}
+          onDidFailLoadingStyle={(error) => {
+            const errorMsg = error?.message || JSON.stringify(error);
+            console.error("❌❌❌ Mapbox STYLE loading FAILED:", errorMsg);
+            console.error("❌ Full style error:", error);
+            Alert.alert("Style Error", `Failed to load map style: ${errorMsg}`);
+          }}
+          onMapIdle={() => {
+            console.log("🗺️ Map is idle (fully loaded and rendered)");
+          }}
+          onCameraChanged={(state) => {
+            // This fires frequently, so only log once
+            if (!mapReady) {
+              console.log("📷 Camera changed - MapView is responding to camera");
+            }
+          }}
         >
+          <Camera
+            ref={cameraRef}
+            zoomLevel={13}
+            centerCoordinate={[-86.8025, 33.5207]} // Birmingham, Alabama
+          />
+
+          {/* Render heat points with circles and markers */}
           {heatPoints.map((p) => (
             <React.Fragment key={p.id}>
-              <Circle
-                center={{ latitude: p.lat, longitude: p.lng }}
-                radius={650}
-                fillColor={circleColor(p.level)}
-                strokeColor={strokeColor(p.level)}
-                strokeWidth={3}
-              />
-              <Marker
-                coordinate={{ latitude: p.lat, longitude: p.lng }}
+              {/* Heat circles using ShapeSource and CircleLayer */}
+              <ShapeSource
+                id={`circle-outer-${p.id}`}
+                shape={{
+                  type: "Feature",
+                  geometry: {
+                    type: "Point",
+                    coordinates: [p.lng, p.lat],
+                  },
+                  properties: {
+                    level: p.level,
+                  },
+                }}
+              >
+                <CircleLayer
+                  id={`circle-outer-layer-${p.id}`}
+                  style={{
+                    circleRadius: p.level === "high" ? 1200 : p.level === "medium" ? 900 : 750,
+                    circleColor: circleColor(p.level),
+                    circleOpacity: 0.15,
+                    circleStrokeWidth: 0,
+                  }}
+                />
+              </ShapeSource>
+
+              <ShapeSource
+                id={`circle-middle-${p.id}`}
+                shape={{
+                  type: "Feature",
+                  geometry: {
+                    type: "Point",
+                    coordinates: [p.lng, p.lat],
+                  },
+                  properties: {
+                    level: p.level,
+                  },
+                }}
+              >
+                <CircleLayer
+                  id={`circle-middle-layer-${p.id}`}
+                  style={{
+                    circleRadius: p.level === "high" ? 800 : p.level === "medium" ? 600 : 500,
+                    circleColor: circleColor(p.level),
+                    circleOpacity: 0.30,
+                    circleStrokeWidth: 0,
+                  }}
+                />
+              </ShapeSource>
+
+              <ShapeSource
+                id={`circle-inner-${p.id}`}
+                shape={{
+                  type: "Feature",
+                  geometry: {
+                    type: "Point",
+                    coordinates: [p.lng, p.lat],
+                  },
+                  properties: {
+                    level: p.level,
+                  },
+                }}
+              >
+                <CircleLayer
+                  id={`circle-inner-layer-${p.id}`}
+                  style={{
+                    circleRadius: p.level === "high" ? 480 : p.level === "medium" ? 360 : 300,
+                    circleColor: circleColor(p.level),
+                    circleOpacity: 0.50,
+                    circleStrokeColor: "#ffffff",
+                    circleStrokeWidth: 2,
+                  }}
+                />
+              </ShapeSource>
+
+              {/* Marker at center */}
+              <PointAnnotation
+                id={`marker-${p.id}`}
+                coordinate={[p.lng, p.lat]}
                 anchor={{ x: 0.5, y: 0.5 }}
               >
                 <View style={[styles.markerContainer, { backgroundColor: markerColor(p.level) }]}>
@@ -159,7 +212,7 @@ export default function HeatmapScreen() {
                     color={colors.text}
                   />
                 </View>
-              </Marker>
+              </PointAnnotation>
             </React.Fragment>
           ))}
         </MapView>
@@ -188,7 +241,7 @@ export default function HeatmapScreen() {
               </View>
             </View>
             <Text style={styles.legendNote}>
-              {heatPoints.length} active zones • Bessemer, AL
+              {heatPoints.length} active zones • Birmingham, AL
             </Text>
           </View>
         </View>
@@ -284,4 +337,3 @@ const styles = StyleSheet.create({
     elevation: 5,
   },
 });
-

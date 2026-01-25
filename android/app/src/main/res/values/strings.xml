@@ -1,0 +1,6 @@
+<resources>
+  <string name="app_name">SafeLink</string>
+  <string name="expo_splash_screen_resize_mode" translatable="false">contain</string>
+  <string name="expo_splash_screen_status_bar_translucent" translatable="false">false</string>
+  <string name="mapbox_access_token" translatable="false">pk.eyJ1IjoicmpvcmQxIiwiYSI6ImNta3R5YzloazF0aGIzZnB4YmhmeWJ0Z3AifQ.cI_FutOPKrUhjtujGdDKFw</string>
+</resources>

@@ -49,12 +49,12 @@ export const initialReports = [
 ];
 
 export const heatPoints = [
-  // Bessemer-ish mock coordinates
-  { id: "p1", lat: 33.401, lng: -86.954, level: "low" },
-  { id: "p2", lat: 33.395, lng: -86.964, level: "medium" },
-  { id: "p3", lat: 33.407, lng: -86.968, level: "high" },
-  { id: "p4", lat: 33.392, lng: -86.947, level: "medium" },
-  { id: "p5", lat: 33.412, lng: -86.952, level: "low" },
-  { id: "p6", lat: 33.398, lng: -86.943, level: "high" },
+  // Birmingham, Alabama mock coordinates
+  { id: "p1", lat: 33.5207, lng: -86.8025, level: "low" },
+  { id: "p2", lat: 33.5150, lng: -86.8100, level: "medium" },
+  { id: "p3", lat: 33.5250, lng: -86.7950, level: "high" },
+  { id: "p4", lat: 33.5100, lng: -86.8150, level: "medium" },
+  { id: "p5", lat: 33.5300, lng: -86.7900, level: "low" },
+  { id: "p6", lat: 33.5180, lng: -86.8000, level: "high" },
 ];
 

@@ -17,7 +17,7 @@ export default function ReportIncidentScreen({ navigation }) {
   const [severity, setSeverity] = useState("medium");
   const [isAnonymous, setIsAnonymous] = useState(true);
 
-  const locationName = useMemo(() => "123 Oak Street, Bessemer, AL", []);
+  const locationName = useMemo(() => "123 Oak Street, Birmingham, AL", []);
 
   const canSubmit = description.trim().length >= 10;
 

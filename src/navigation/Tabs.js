@@ -7,10 +7,14 @@ import HeatmapScreen from "../screens/HeatmapScreen";
 import MunicipalDashboardScreen from "../screens/MunicipalDashboardScreen";
 import ProfileScreen from "../screens/ProfileScreen";
 import { colors } from "../theme/colors";
+import { useUser } from "../store/UserStore";
 
 const Tab = createBottomTabNavigator();
 
 export default function Tabs() {
+  const { currentUser } = useUser();
+  const isMunicipal = currentUser?.type === "municipal";
+
   return (
     <Tab.Navigator
       screenOptions={({ route }) => ({
@@ -48,11 +52,23 @@ export default function Tabs() {
         },
       })}
     >
-      <Tab.Screen name="Home" component={HomeScreen} />
-      <Tab.Screen name="Feed" component={CommunityFeedScreen} />
-      <Tab.Screen name="Heatmap" component={HeatmapScreen} />
-      <Tab.Screen name="Dashboard" component={MunicipalDashboardScreen} />
-      <Tab.Screen name="Profile" component={ProfileScreen} />
+      {isMunicipal ? (
+        // Municipal user tabs
+        <>
+          <Tab.Screen name="Dashboard" component={MunicipalDashboardScreen} />
+          <Tab.Screen name="Feed" component={CommunityFeedScreen} />
+          <Tab.Screen name="Heatmap" component={HeatmapScreen} />
+          <Tab.Screen name="Profile" component={ProfileScreen} />
+        </>
+      ) : (
+        // Consumer user tabs
+        <>
+          <Tab.Screen name="Home" component={HomeScreen} />
+          <Tab.Screen name="Feed" component={CommunityFeedScreen} />
+          <Tab.Screen name="Heatmap" component={HeatmapScreen} />
+          <Tab.Screen name="Profile" component={ProfileScreen} />
+        </>
+      )}
     </Tab.Navigator>
   );
 }
