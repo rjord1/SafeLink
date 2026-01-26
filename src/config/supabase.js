@@ -12,9 +12,10 @@ import { createClient } from '@supabase/supabase-js';
 // Load environment variables
 // Expo SDK 49+ automatically loads EXPO_PUBLIC_ prefixed variables from .env file
 // Make sure to restart with: npx expo start --clear
-// TEMPORARY: Hardcoded values for testing (remove after .env is working)
-const SUPABASE_URL = process.env.EXPO_PUBLIC_SUPABASE_URL?.trim() || 'https://weueiipjvbfusatqhdob.supabase.co';
-const SUPABASE_ANON_KEY = process.env.EXPO_PUBLIC_SUPABASE_ANON_KEY?.trim() || 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6IndldWVpaXBqdmJmdXNhdHFoZG9iIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NjkzNzQyNzYsImV4cCI6MjA4NDk1MDI3Nn0.7WSZeU3ri1U9E9ohb0AeKC-SZctxv_e2CNwg3qNahyE';
+// Load from environment variables - REQUIRED
+// Set these in your .env file (see .env.example)
+const SUPABASE_URL = process.env.EXPO_PUBLIC_SUPABASE_URL?.trim();
+const SUPABASE_ANON_KEY = process.env.EXPO_PUBLIC_SUPABASE_ANON_KEY?.trim();
 
 // Debug logging (will help identify the issue)
 console.log('🔍 Supabase Config Debug:');

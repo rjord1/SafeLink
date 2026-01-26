@@ -1,121 +1,83 @@
-# Quick Start - Connect Everything
+# Quick Start Guide
 
-## ✅ You've Completed:
-- Environment variables configured in `.env`
+## Prerequisites
 
-## 📋 Next Steps (In Order):
+1. **Supabase Account**: Sign up at https://supabase.com
+2. **OpenAI API Key**: Get from https://platform.openai.com/api-keys
+3. **Node.js & npm**: Installed on your system
 
-### 1. Install Dependencies
+## Step 1: Environment Variables
+
+Create a `.env` file in the project root:
+
+```env
+EXPO_PUBLIC_SUPABASE_URL=your-supabase-project-url
+EXPO_PUBLIC_SUPABASE_ANON_KEY=your-supabase-anon-key
+EXPO_PUBLIC_OPENAI_API_KEY=your-openai-api-key
+```
+
+**Important:** Never commit `.env` to version control. It's already in `.gitignore`.
+
+## Step 2: Install Dependencies
+
 ```bash
 npm install
 ```
 
-This installs:
-- `@supabase/supabase-js` 
-- `@react-native-async-storage/async-storage`
+## Step 3: Set Up Supabase Database
 
-### 2. Create Supabase Database Tables
+1. **Go to Supabase Dashboard**: https://supabase.com/dashboard
+2. **Create a new project** (or use existing)
+3. **Get your credentials**: Settings → API → Copy URL and anon key
+4. **Run SQL files**: See `supabase-sql/README.md` for detailed instructions
 
-**Go to Supabase Dashboard:**
-1. Visit: https://supabase.com/dashboard/project/weueiipjvbfusatqhdob
-2. Click **"SQL Editor"** in left sidebar
-3. Click **"New Query"**
-4. Copy the entire SQL schema from `SUPABASE_SETUP.md` (lines 25-169)
-5. Paste into SQL Editor
-6. Click **"Run"** (or press Ctrl+Enter)
-7. Verify success message
+   **Quick version:**
+   - Open SQL Editor in Supabase
+   - Run files from `supabase-sql/` folder in numerical order (01_users.sql, 02_locations.sql, etc.)
+   - Run `09_seed_data.sql` to populate with test data
+   - Run `11_rls_policies.sql` to enable Row-Level Security
 
-**Quick Check:** Go to "Table Editor" - you should see 8 tables:
-- users
-- reports  
-- locations
-- categories
-- ai_summaries
-- neighborhood_issues
-- dispatch_logs
-- bias_audits
-
-### 3. Restart Expo with Cache Clear
-
-**Important:** Expo needs to restart to load environment variables from `.env`
+## Step 4: Start Development Server
 
 ```bash
 npx expo start --clear
 ```
 
-This will:
-- Clear Metro bundler cache
-- Load your `.env` variables
-- Start the development server
+The `--clear` flag ensures environment variables are loaded properly.
 
-### 4. Test the Connection
+## Step 5: Test the App
 
-1. **Open the app** on your device/emulator
-2. **Check console** for warnings:
-   - ✅ Should NOT see "Supabase credentials not configured"
-   - ✅ Should NOT see "OpenAI API key not configured"
+1. **Open app** on device/emulator
+2. **Check console logs** - should see:
+   - ✅ "Supabase client initialized"
+   - ✅ "OpenAI API key configured"
+3. **Test login** - Use `consumer-1` or `municipal-1` (from seed data)
+4. **Create a report** - Should save to Supabase
+5. **Check Supabase dashboard** - Verify data appears in tables
 
-3. **Test creating a report:**
-   - Navigate to "Report Incident" screen
-   - Fill out a test report
-   - Submit it
-   - **Check Supabase Dashboard** → Table Editor → `reports` table
-   - You should see your report appear!
+## Success Indicators
 
-4. **Test AI Summary** (happens automatically):
-   - After submitting a report, wait a few seconds
-   - Check `ai_summaries` table in Supabase
-   - Should see AI-generated summary with:
-     - `response_type` (police, crisis_team, mediator, etc.)
-     - `escalation_risk` (low, medium, high)
-     - `response_reasoning` (explanation)
-
-## 🎯 Success Indicators
-
-You'll know it's working when:
 - ✅ No credential warnings in console
-- ✅ Reports appear in Supabase `reports` table
-- ✅ AI summaries appear in `ai_summaries` table
-- ✅ Response types and escalation risks are populated
-- ✅ No errors when creating reports
+- ✅ Reports save to Supabase
+- ✅ AI summaries generate automatically
+- ✅ Map displays with community boundaries
+- ✅ Municipal dashboard shows data
 
-## 🐛 Common Issues
+## Troubleshooting
 
-### "Supabase credentials not configured"
-- Make sure you restarted Expo with `--clear`
-- Check `.env` file has correct variable names (EXPO_PUBLIC_ prefix)
-- Try hardcoding values in `src/config/supabase.js` temporarily to test
+**Environment variables not loading?**
+- Restart Expo with `--clear` flag
+- Verify `.env` file exists in project root
+- Check variable names start with `EXPO_PUBLIC_`
 
-### "Table doesn't exist" errors
-- Make sure you ran the SQL schema in Supabase
-- Check Table Editor to verify tables exist
-- Re-run the SQL if needed
+**Database connection errors?**
+- Verify Supabase project is active
+- Check URL and anon key are correct
+- Ensure tables were created (check Table Editor)
 
-### GPT API errors
+**AI features not working?**
 - Verify OpenAI API key is valid
 - Check you have credits in OpenAI account
-- Review error message for details
+- Review console logs for specific errors
 
-## 📝 What Happens When You Create a Report
-
-1. **Report saved** → `reports` table in Supabase
-2. **Location created/updated** → `locations` table
-3. **AI analysis triggered** → GPT analyzes the report
-4. **AI summary created** → `ai_summaries` table with:
-   - Response type recommendation
-   - Escalation risk assessment
-   - Bias flags (if any)
-   - Reasoning explanation
-5. **Report updated** → Response type and escalation risk added to report
-6. **Neighborhood issue tracked** → `neighborhood_issues` table
-
-## 🚀 Ready to Go!
-
-Once you see reports and AI summaries in Supabase, you're all set! The system is:
-- ✅ Storing data in Supabase
-- ✅ Using GPT for intelligent analysis
-- ✅ Recommending appropriate response types
-- ✅ Assessing escalation risks
-- ✅ Tracking bias concerns
-
-Next: Start building UI to display these AI insights!
+For detailed setup instructions, see `SUPABASE_SETUP.md`.

@@ -2,26 +2,29 @@
 
 ## 📋 Run These Files in Order
 
-Since you already created the `users` table, run the remaining files in this order:
+Run the SQL files in numerical order. Some tables reference others, so order matters:
 
-### ✅ Step 1: DONE
-- **01_users.sql** - ✅ Already created
+### Core Tables (Run First)
 
-### 📝 Step 2: Run These Next (in order)
+1. **01_users.sql** - Users table (consumers and municipal workers)
+2. **02_locations.sql** - Locations table (needed by reports)
+3. **03_categories.sql** - Categories table (optional but recommended)
+4. **04_ai_summaries.sql** - AI summaries table (needed by reports)
+5. **05_reports.sql** - Main reports table (needs users, locations, ai_summaries)
+6. **06_neighborhood_issues.sql** - Neighborhood issues tracking
+7. **07_dispatch_logs.sql** - Dispatch logs (needs reports table)
+8. **08_bias_audits.sql** - Bias audits (needs reports table)
 
-1. **02_locations.sql** - Run this first (needed by reports)
-2. **03_categories.sql** - Optional but recommended
-3. **04_ai_summaries.sql** - Run before reports
-4. **05_reports.sql** - Main table (needs users and locations)
-5. **06_neighborhood_issues.sql** - Independent, can run anytime
-6. **07_dispatch_logs.sql** - Needs reports table (run after #5)
-7. **08_bias_audits.sql** - Needs reports table (run after #5)
-8. **09_seed_data.sql** - ⭐ **IMPORTANT**: Populates database with users and dummy data for testing
-9. **11_rls_policies.sql** - ⚠️ **REQUIRED**: Enables Row-Level Security policies (fixes "violates row-level security policy" errors)
+### Data & Configuration (Run After Tables)
+
+9. **09_seed_data.sql** - ⭐ **IMPORTANT**: Populates database with test users and dummy data
+10. **11_rls_policies.sql** - ⚠️ **REQUIRED**: Enables Row-Level Security policies (fixes permission errors)
+11. **12_disable_rls.sql** - Alternative: Disables RLS entirely (for development only)
+12. **13_update_locations_to_map_boundaries.sql** - Updates locations to match map boundaries
 
 ## 🚀 How to Run Each File
 
-1. **Open Supabase Dashboard**: https://supabase.com/dashboard/project/weueiipjvbfusatqhdob
+1. **Open Supabase Dashboard**: Go to your project dashboard
 2. **Click "SQL Editor"** in left sidebar
 3. **Click "New Query"**
 4. **Open the SQL file** from this folder
@@ -51,17 +54,17 @@ After running all files, you should have 8 tables:
 
 ## 🌱 Seed Data (09_seed_data.sql)
 
-**Run this LAST** after all tables are created. This file:
-- ✅ Inserts both default users (consumer-1 and municipal-1)
-- ✅ Creates 8 locations around Birmingham, AL
+**Run this after all tables are created.** This file:
+- ✅ Inserts default users (consumer-1 and municipal-1)
+- ✅ Creates 8 locations in West Side Birmingham communities
 - ✅ Creates 8 reports with various categories and severities
-- ✅ Creates 5 AI summaries for testing AI features
-- ✅ Creates 3 neighborhood issues for pattern analysis
+- ✅ Creates AI summaries for testing AI features
+- ✅ Creates neighborhood issues for pattern analysis
 
 **After running seed data:**
-- Both users will be available for login
+- Users will be available for login
 - Map will show locations with reports
-- Feed will display dummy reports
+- Feed will display test reports
 - AI features will have data to analyze
 
 ## ⚠️ Important Notes
