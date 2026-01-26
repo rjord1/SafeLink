@@ -6,7 +6,7 @@ import Card from "../components/Card";
 import PrimaryButton from "../components/PrimaryButton";
 import { colors } from "../theme/colors";
 import { spacing } from "../theme/spacing";
-import { useUser, users } from "../store/UserStore";
+import { useUser, defaultUsers } from "../store/UserStore";
 import { Ionicons } from "@expo/vector-icons";
 
 export default function LoginScreen() {
@@ -30,8 +30,8 @@ export default function LoginScreen() {
               <Ionicons name="person" size={32} color={colors.primary} />
             </View>
             <View style={{ flex: 1, marginLeft: spacing.md }}>
-              <Text style={styles.userName}>{users.consumer.name}</Text>
-              <Text style={styles.userSub}>{users.consumer.neighborhood}</Text>
+              <Text style={styles.userName}>{defaultUsers.consumer.name}</Text>
+              <Text style={styles.userSub}>{defaultUsers.consumer.neighborhood}</Text>
               <Text style={styles.userType}>Consumer User</Text>
             </View>
           </View>
@@ -72,8 +72,8 @@ export default function LoginScreen() {
               <Ionicons name="business" size={32} color={colors.accent} />
             </View>
             <View style={{ flex: 1, marginLeft: spacing.md }}>
-              <Text style={styles.userName}>{users.municipal.name}</Text>
-              <Text style={styles.userSub}>{users.municipal.department}</Text>
+              <Text style={styles.userName}>{defaultUsers.municipal.name}</Text>
+              <Text style={styles.userSub}>{defaultUsers.municipal.department}</Text>
               <Text style={styles.userType}>Municipal User</Text>
             </View>
           </View>

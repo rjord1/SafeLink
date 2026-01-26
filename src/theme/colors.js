@@ -8,6 +8,7 @@ export const colors = {
   accent: "#FF9F43",
   danger: "#FF5C7A",
   success: "#53E2A6",
+  error: "#FF5C7A",
   border: "rgba(255,255,255,0.12)",
 };
 

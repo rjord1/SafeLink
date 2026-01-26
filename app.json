@@ -29,7 +29,11 @@
         "backgroundColor": "#071522"
       },
       "package": "com.safelink.app"
+    },
+    "extra": {
+      "eas": {
+        "projectId": "23224d4a-e845-4d82-9758-910760e077e8"
+      }
     }
   }
 }
-
