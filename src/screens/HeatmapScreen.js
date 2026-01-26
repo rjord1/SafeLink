@@ -10,12 +10,11 @@ import { MAPBOX_ACCESS_TOKEN } from "../config/mapbox";
 import { useReports } from "../store/ReportStore";
 import { categories } from "../data/mockData";
 import { 
-  westSideBirminghamCommunities, 
-  calculateCommunityRisk, 
-  getRiskColor, 
-  getRiskBorderColor,
-  loadOfficialBoundaries
-} from "../data/communities";
+  loadCouncilDistricts,
+  calculateDistrictRisk,
+  getRiskColor,
+  getRiskBorderColor
+} from "../data/districts";
 
 // Mapbox style URL
 const DARK_STYLE_URL = StyleURL.Light;
@@ -24,37 +23,38 @@ export default function HeatmapScreen() {
   const mapRef = useRef(null);
   const cameraRef = useRef(null);
   const [mapReady, setMapReady] = useState(false);
-  const [zoomLevel, setZoomLevel] = useState(12); // Zoom to show west side communities
+  const [zoomLevel, setZoomLevel] = useState(11); // Zoom to show districts
   const [legendOpen, setLegendOpen] = useState(false);
-  const [communities, setCommunities] = useState(westSideBirminghamCommunities);
+  const [districts, setDistricts] = useState([]);
   const { reports } = useReports();
   const legendAnimation = useRef(new Animated.Value(0)).current;
 
-  // Load official boundaries on mount
+  // Load council districts on mount
   useEffect(() => {
-    const loadBoundaries = () => {
+    const loadDistricts = () => {
       try {
-        // React Native can load .json files directly
-        // The GeoJSON file should be copied/renamed to .json for React Native to load it
-        const boundariesData = require('../data/birmingham_official_boundaries.json');
+        const districtsData = require('../data/bham_council_districts_6_9.json');
         
-        if (boundariesData && boundariesData.features && boundariesData.features.length > 0) {
-          const loaded = loadOfficialBoundaries(boundariesData);
+        if (districtsData && districtsData.features && districtsData.features.length > 0) {
+          const loaded = loadCouncilDistricts(districtsData);
           if (loaded && loaded.length > 0) {
-            setCommunities(loaded);
-            console.log('✅ Loaded official boundaries:', loaded.length, 'communities');
-            console.log('   Communities:', loaded.map(c => c.name).join(', '));
+            setDistricts(loaded);
+            console.log('✅ Loaded council districts:', loaded.length, 'districts');
+            console.log('   Districts:', loaded.map(d => d.name).join(', '));
           }
         }
       } catch (error) {
-        console.log('ℹ️  Using fallback boundaries (square rectangles)');
-        console.log('   To fix: Copy birmingham_official_boundaries.geojson to .json extension');
+        console.log('❌ Council districts not found');
+        console.log('   To fix: Run "npm run fetch-council-districts" to download districts');
         console.log('   Error:', error.message);
-        // Keep using fallback boundaries - that's okay
+        Alert.alert(
+          "Districts Not Found",
+          "Council districts data is required. Please run 'npm run fetch-council-districts' to download the boundaries."
+        );
       }
     };
     
-    loadBoundaries();
+    loadDistricts();
   }, []);
 
   // Filter reports with valid coordinates
@@ -62,13 +62,13 @@ export default function HeatmapScreen() {
     (r) => r.latitude && r.longitude && !isNaN(r.latitude) && !isNaN(r.longitude)
   );
 
-  // Calculate risk levels for communities based on reports
-  const communitiesWithRisk = useMemo(() => {
-    return communities.map((community) => ({
-      ...community,
-      riskLevel: calculateCommunityRisk(reportsWithLocation, community),
+  // Calculate risk levels for districts based on reports
+  const districtsWithRisk = useMemo(() => {
+    return districts.map((district) => ({
+      ...district,
+      riskLevel: calculateDistrictRisk(reportsWithLocation, district),
     }));
-  }, [reportsWithLocation, communities]);
+  }, [reportsWithLocation, districts]);
 
   // Animate legend open/close
   useEffect(() => {
@@ -90,11 +90,11 @@ export default function HeatmapScreen() {
 
   const centerMap = () => {
     cameraRef.current?.setCamera({
-      centerCoordinate: [-86.8800, 33.5100], // West Side Birmingham center
-      zoomLevel: 12, // Zoom level to show all communities
+      centerCoordinate: [-86.8800, 33.5100], // Birmingham center
+      zoomLevel: 11, // Zoom level to show all districts
       animationDuration: 1000,
     });
-    setZoomLevel(12);
+    setZoomLevel(11);
   };
 
   const zoomIn = () => {
@@ -119,7 +119,7 @@ export default function HeatmapScreen() {
     <Screen>
       <GradientHeader 
         title="Safety Heatmap" 
-        subtitle={`West Side Birmingham • ${reportsWithLocation.length} report${reportsWithLocation.length !== 1 ? 's' : ''} • ${communitiesWithRisk.length} communities`} 
+        subtitle={`Birmingham Districts 6-9 • ${reportsWithLocation.length} report${reportsWithLocation.length !== 1 ? 's' : ''} • ${districtsWithRisk.length} district${districtsWithRisk.length !== 1 ? 's' : ''}`} 
       />
 
       <View style={{ flex: 1 }}>
@@ -148,40 +148,41 @@ export default function HeatmapScreen() {
           <Camera
             ref={cameraRef}
             zoomLevel={zoomLevel}
-            centerCoordinate={[-86.8800, 33.5100]} // West Side Birmingham center
+            centerCoordinate={[-86.8800, 33.5100]} // Birmingham center
             animationDuration={0} // No animation on initial load
           />
           
-          {/* Display community boundaries with risk-based coloring */}
-          {communitiesWithRisk.map((community) => {
-            // Create GeoJSON polygon for this community
+          {/* Display council districts with risk-based coloring */}
+          {districtsWithRisk.map((district) => {
+            // Create GeoJSON polygon for this district
             const geoJson = {
               type: "Feature",
               geometry: {
                 type: "Polygon",
-                coordinates: [community.coordinates],
+                coordinates: [district.coordinates],
               },
               properties: {
-                id: community.id,
-                name: community.name,
-                riskLevel: community.riskLevel,
+                id: district.id,
+                districtNumber: district.districtNumber,
+                name: district.name,
+                riskLevel: district.riskLevel,
               },
             };
 
             return (
-              <ShapeSource key={community.id} id={`community-${community.id}`} shape={geoJson}>
+              <ShapeSource key={district.id} id={`district-${district.id}`} shape={geoJson}>
                 <FillLayer
-                  id={`fill-${community.id}`}
+                  id={`fill-${district.id}`}
                   style={{
-                    fillColor: getRiskColor(community.riskLevel, 0.25),
+                    fillColor: getRiskColor(district.riskLevel, 0.25),
                     fillOpacity: 0.6,
                   }}
                 />
                 <LineLayer
-                  id={`line-${community.id}`}
+                  id={`line-${district.id}`}
                   style={{
-                    lineColor: getRiskBorderColor(community.riskLevel),
-                    lineWidth: 2,
+                    lineColor: getRiskBorderColor(district.riskLevel),
+                    lineWidth: 3,
                     lineOpacity: 0.8,
                   }}
                 />
@@ -259,8 +260,8 @@ export default function HeatmapScreen() {
           <View style={styles.legendCard}>
             <Text style={styles.legendTitle}>Map Legend</Text>
             
-            {/* Community Risk Levels */}
-            <Text style={styles.legendSectionTitle}>Community Risk</Text>
+            {/* District Risk Levels */}
+            <Text style={styles.legendSectionTitle}>District Risk</Text>
             <View style={styles.legendSection}>
               <View style={styles.legendItem}>
                 <View style={[styles.legendMarker, { backgroundColor: getRiskColor("high", 0.6) }]}>
@@ -321,6 +322,7 @@ export default function HeatmapScreen() {
                 </View>
               ))}
             </View>
+
           </View>
         </Animated.View>
       </View>

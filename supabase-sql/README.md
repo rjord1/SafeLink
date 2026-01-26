@@ -21,6 +21,8 @@ Run the SQL files in numerical order. Some tables reference others, so order mat
 10. **11_rls_policies.sql** - ⚠️ **REQUIRED**: Enables Row-Level Security policies (fixes permission errors)
 11. **12_disable_rls.sql** - Alternative: Disables RLS entirely (for development only)
 12. **13_update_locations_to_map_boundaries.sql** - Updates locations to match map boundaries
+13. **14_add_council_districts.sql** - ⭐ **NEW**: Adds council_district field to locations, neighborhood_issues, and users tables
+14. **15_update_locations_to_districts.sql** - Updates locations with approximate council district assignments (use `npm run assign-districts` for accurate assignments)
 
 ## 🚀 How to Run Each File
 

@@ -8,6 +8,8 @@
     "ios": "expo run:ios",
     "web": "expo start --web",
     "fetch-boundaries": "node scripts/fetchBhamBoundaries.mjs",
+    "fetch-council-districts": "node scripts/fetchCouncilDistricts6to9.mjs",
+    "assign-districts": "node scripts/assignDistrictsToLocations.mjs",
     "update-locations": "node scripts/updateLocations.mjs"
   },
   "dependencies": {
